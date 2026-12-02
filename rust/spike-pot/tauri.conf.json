@@ -1,0 +1,8 @@
+{
+  "productName": "spike-pot",
+  "version": "0.0.1",
+  "identifier": "com.sorryhxm.spikepot",
+  "build": { "frontendDist": "web" },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

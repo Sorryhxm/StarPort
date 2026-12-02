@@ -17,7 +17,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | What | State |
 | --- | --- | --- |
-| `spike-pot` | Throwaway Tauri 2.13 app in `rust/spike-pot/`: hidden webview with its own profile loads `youtube.com/robots.txt`, runs the minter from `youtube-pot.js`, stores the result on `window`, Rust polls it; then one yt-dlp download of a YouTube video with that token. Passes only if the download succeeds with the token while the window is hidden. | open |
+| `spike-pot` | Throwaway Tauri 2.13 app in `rust/spike-pot/`: hidden webview with its own profile loads `youtube.com/robots.txt`, runs the minter from `youtube-pot.js`, stores the result on `window`, Rust polls it; then one yt-dlp download of a YouTube video with that token. Passes only if the download succeeds with the token while the window is hidden. | done 2026-12-03: GO. Hidden webview mints in 0.5-0.75 s, plugin gets the token, re-mint after 6 min hidden works (2 ms). Download A/B not decisive: Electron's original fails the same `mweb bv*+ba` case today. See [spike-pot/RESULT.md](spike-pot/RESULT.md). |
 
 ### Wave 0: pure logic, bridged into Electron (napi-rs, ADR-010)
 

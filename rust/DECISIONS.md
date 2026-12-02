@@ -92,3 +92,14 @@ Status: accepted (2026-12-03)
 Context: Tauri warns on an identifier ending in `.app`; it stores data under the identifier.
 Decision: Use `com.sorryhxm.starport`. The Rust side resolves its data folder to `%APPDATA%\StarPort`
 itself, so tools, cookie files and history stay where Electron left them (ADR-004).
+
+## ADR-015: Wave S result: go
+Status: accepted (2026-12-03)
+Context: `rust/spike-pot` ran the unchanged minter from `youtube-pot.js` in a hidden Tauri 2.13
+webview (own data directory, plain user agent). It minted in 0.5-0.75 s, returned async results through
+a window variable polled with `eval_with_callback`, served `/get_pot` to the bgutil plugin, and minted
+again after 6 minutes hidden. A download that only a valid token unlocks could not be shown: the
+original Electron pipeline fails the same `mweb` + `bv*+ba` case with yt-dlp 2026.11.23.
+Decision: Continue the port. Wave 2 keeps a live download check (ADR-012) against whatever client
+needs a token at that time.
+Consequences: The PO Token unit keeps the store-and-poll pattern; no remote page gets IPC access.
