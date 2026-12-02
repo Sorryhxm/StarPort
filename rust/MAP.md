@@ -33,9 +33,9 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | Covers | State |
 | --- | --- | --- |
-| `tools` | `fetchTo` with sha256 check, install yt-dlp/FFmpeg (Windows zip, mac zips), `ytdlpVersion` cache | open |
-| `media` | encoder table, `encoderVariant` probing, `probe`, `encode`, `convert` | open |
-| `download` | `download` handler: yt-dlp args, sections, cookies, bot-check retry, file reservation, temp cleanup; `preview` and `thumbnailData` | open |
+| `tools` | `fetchTo` with sha256 check, install yt-dlp/FFmpeg (Windows zip), `ytdlpVersion` cache, `ytdlp-updater` (ADR-016) | done 2026-12-03: `starport-core/src/tools.rs`, unit tests + live install on a temp profile; cache key matches Electron's byte for byte |
+| `media` | encoder table, `encoderVariant` probing, `probe`, `encode`, `convert` | done 2026-12-03: `media.rs`, args tested against `main.js`, live VP9 to H.264 conversion |
+| `download` | `download` handler: yt-dlp args, sections, cookies, bot-check retry, file reservation (`download-path`, ADR-016), temp cleanup; `preview` and `thumbnailData` | done 2026-12-03: `download.rs`, `download_path.rs`, `preview.rs`; live: H.264 video, versioned second copy, 4 s MP3 section, preview with thumbnail and request replacement. Bot-check retry not exercised live |
 
 ### Wave 2: PO Token server
 
@@ -68,6 +68,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 - Tauri updater signing key: where the user keeps the private key and password (needed before Wave 3 `updater`).
 - Whether to ship the untested `latest.yml` bridge so Electron 1.1.x installs move to 2.0.0 by themselves.
+- JavaScript runtime for yt-dlp's YouTube challenges: Electron passed itself as Node (`--js-runtimes node:<electron.exe>`); a Tauri app has no Node. `starport-core` takes it as `Config::js_runtime`. Needed before Wave 3.
 
 ## Out of scope
 

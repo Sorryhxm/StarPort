@@ -2,7 +2,10 @@
 //! IPC names and payloads stay the same.
 #![forbid(unsafe_code)]
 
+pub mod download;
+pub mod download_path;
 pub mod media;
+pub mod preview;
 pub mod proc;
 pub mod tools;
 
