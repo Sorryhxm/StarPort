@@ -140,3 +140,18 @@ against the `.sha256sum` file published with it (PowerShell `Get-FileHash` forma
 Consequences: the first YouTube download needs a one-time 43 MB download. Wave 3's shell must
 install Deno in the setup flow next to yt-dlp and FFmpeg. Updating Deno is not handled yet:
 reinstall it if yt-dlp reports it as too old. QuickJS-NG stays the untested fallback.
+
+## ADR-019: Releases are built and signed by GitHub Actions
+Status: accepted (2026-12-03)
+Context: tauri-plugin-updater only installs updates signed with the app's minisign key. Losing that
+key ends updates for every 2.x install. Anyone holding it can sign an update the app will accept.
+v1.1.0 was built on the user's PC.
+Decision: A GitHub Actions workflow builds the Windows NSIS installer on a version tag push. It signs
+the installer and uploads it, the `.sig` and `latest.json` to the GitHub release. The key comes from
+the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The user
+generates the key and sets both secrets themselves, so neither the key nor the password passes
+through Claude. The user keeps an offline backup of the key file and the password in their password
+manager. Only the public key (`starport.key.pub`) goes into `tauri.conf.json`. Third-party actions
+are pinned by commit SHA, because the job can read the signing secrets.
+Consequences: Wave 4 `release-2.0.0` writes the workflow. Wave 3 `updater` needs the public key.
+Workflows on pull requests from forks get no secrets, so only tags pushed by the owner are signed.

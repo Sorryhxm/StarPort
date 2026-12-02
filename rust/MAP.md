@@ -66,7 +66,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 ## Open questions
 
-- Tauri updater signing key: where the user keeps the private key and password (needed before Wave 3 `updater`).
+- ~~Tauri updater signing key~~: decided, ADR-019 (GitHub Actions signs; secrets `TAURI_SIGNING_PRIVATE_KEY` + `_PASSWORD`). Waiting on the user to generate the key and set the secrets.
 - Whether to ship the untested `latest.yml` bridge so Electron 1.1.x installs move to 2.0.0 by themselves.
 - ~~JavaScript runtime for yt-dlp~~: decided, ADR-018 (Deno downloaded on first use, `tools::install_deno`, live test passes).
 
