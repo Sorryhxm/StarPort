@@ -41,7 +41,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | Covers | State |
 | --- | --- | --- |
-| `youtube-pot` | 127.0.0.1 HTTP server (`/ping`, `/get_pot`, `/invalidate_*`, browser-request refusal), guest cookie file writer, Netscape cookie writer. The minting webview comes from Wave S. Passes by real download (ADR-012). | open |
+| `youtube-pot` | 127.0.0.1 HTTP server (`/ping`, `/get_pot`, `/invalidate_*`, browser-request refusal), guest cookie file writer, Netscape cookie writer. The minting webview comes from Wave S. Passes by real download (ADR-012). | done 2026-12-03: `starport-core/src/youtube.rs` (server, minter state, Netscape writer, `BotGuard: Youtube`) + `rust/starport-webview` (Tauri `Browser`/`Page`). Unit test drives every route through a fake page. Live `cargo run --bin live_pot`: download through `Downloader` ok, guest cookies written, `mweb;fetch_pot=always` retry downloaded with 1 token from the hidden webview. PASS. |
 
 ### Wave 3: Tauri shell (replaces Electron)
 
@@ -68,7 +68,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 - Tauri updater signing key: where the user keeps the private key and password (needed before Wave 3 `updater`).
 - Whether to ship the untested `latest.yml` bridge so Electron 1.1.x installs move to 2.0.0 by themselves.
-- JavaScript runtime for yt-dlp's YouTube challenges: Electron passed itself as Node (`--js-runtimes node:<electron.exe>`); a Tauri app has no Node. `starport-core` takes it as `Config::js_runtime`. Needed before Wave 3.
+- JavaScript runtime for yt-dlp's YouTube challenges: Electron passed itself as Node (`--js-runtimes node:<electron.exe>`); a Tauri app has no Node. `starport-core` takes it as `Config::js_runtime`. Needed before Wave 3. Seen in Wave 2: yt-dlp also picks up Deno by itself when it is on PATH (this PC has it from winget), but users cannot be expected to have it.
 
 ## Out of scope
 

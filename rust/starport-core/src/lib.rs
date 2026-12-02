@@ -8,6 +8,7 @@ pub mod media;
 pub mod preview;
 pub mod proc;
 pub mod tools;
+pub mod youtube;
 
 use std::path::PathBuf;
 

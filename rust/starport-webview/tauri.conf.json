@@ -1,0 +1,8 @@
+{
+  "productName": "starport-webview",
+  "version": "2.0.0",
+  "identifier": "com.sorryhxm.starport.webview-test",
+  "build": { "frontendDist": "web" },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}

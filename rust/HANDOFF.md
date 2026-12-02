@@ -1,12 +1,15 @@
 # Handoff
 
 **Where it stands (2026-12-03):** Wave S passed (GO, ADR-015); Wave 0 (`checksum`, `clip`) and Wave 1
-(`rust/starport-core`: tools, media, download, preview) done, ADR-016 and ADR-017. Decisions ADR-001 to ADR-014 accepted, research for
+(`rust/starport-core`: tools, media, download, preview) done, ADR-016 and ADR-017. Wave 2 `youtube-pot` done:
+`starport-core::youtube` + Tauri adapter `rust/starport-webview`, live PASS. Decisions ADR-001 to ADR-014 accepted, research for
 `electron` and `electron-updater` written, no unit ported, fallback rate 100% (everything still JS).
 
-**Next:** Wave 2 `youtube-pot` in [MAP.md](MAP.md), after the user's go-ahead: implement
-`download::Youtube` (PO Token server + guest cookies) using the Wave S store-and-poll pattern.
-Live tests: `cd rust/starport-core; $env:STARPORT_YTDLP=...; cargo test -- --ignored`.
+**Next:** Answer the open questions in [MAP.md](MAP.md) (JS runtime, updater key, `latest.yml` bridge),
+then Wave 3 (shell, youtube-signin, migration, updater) after the user's go-ahead. The shell must
+prevent `ExitRequested { code: None }` exits caused by hidden YouTube pages closing (see
+`starport-webview/src/bin/live_pot.rs`). Live checks: `cd rust/starport-core; $env:STARPORT_YTDLP=...;
+cargo test -- --ignored` and `cd rust/starport-webview; cargo run --bin live_pot`.
 
 **Broken or in progress:** nothing.
 
