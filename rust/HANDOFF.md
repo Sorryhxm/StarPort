@@ -5,7 +5,8 @@
 `starport-core::youtube` + Tauri adapter `rust/starport-webview`, live PASS. Decisions ADR-001 to ADR-014 accepted, research for
 `electron` and `electron-updater` written, no unit ported, fallback rate 100% (everything still JS).
 
-**Next:** Answer the open questions in [MAP.md](MAP.md) (JS runtime, updater key, `latest.yml` bridge),
+**Next:** JS runtime decided (ADR-018, `tools::install_deno`). Answer the remaining open questions in
+[MAP.md](MAP.md) (updater key, `latest.yml` bridge),
 then Wave 3 (shell, youtube-signin, migration, updater) after the user's go-ahead. The shell must
 prevent `ExitRequested { code: None }` exits caused by hidden YouTube pages closing (see
 `starport-webview/src/bin/live_pot.rs`). Live checks: `cd rust/starport-core; $env:STARPORT_YTDLP=...;

@@ -26,6 +26,35 @@ const FFMPEG_SUMS: (&str, &str) = (
     "ffmpeg-master-latest-win64-gpl.zip",
 );
 
+const DENO_NAME: &str = "deno-x86_64-pc-windows-msvc.zip";
+const DENO_URL: &str =
+    "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
+const DENO_SUMS: (&str, &str) = (
+    "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip.sha256sum",
+    DENO_NAME,
+);
+
+/// The sha256 for `name` from a `hash  name` sums file, or from PowerShell `Get-FileHash` output
+/// (`Hash : ABC...` and `Path : ...\name`), which Deno publishes.
+fn expected_sha256(text: &str, name: &str) -> Option<String> {
+    if let Ok(serde_json::Value::String(hash)) =
+        checksum_rs::port::sha256_for(text.into(), name.into())
+    {
+        return Some(hash);
+    }
+    let field = |key: &str| {
+        text.lines().find_map(|l| {
+            let (k, v) = l.split_once(':')?;
+            (k.trim() == key).then(|| v.trim())
+        })
+    };
+    let path = field("Path")?;
+    let hash = field("Hash")?;
+    let file = path.rsplit(['\\', '/']).next()?;
+    (file == name && hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then(|| hash.to_ascii_lowercase())
+}
+
 fn failed(lang: Lang, status: impl std::fmt::Display) -> String {
     lang.say(
         format!("ดาวน์โหลดไม่สำเร็จ ({status})"),
@@ -74,9 +103,9 @@ pub async fn fetch_to(
         return Err(failed(lang, sums_res.status().as_u16()));
     }
     let text = sums_res.text().await.map_err(|e| e.to_string())?;
-    let expected = checksum_rs::port::sha256_for(text.into(), sums.1.into()).unwrap_or_default();
+    let expected = expected_sha256(&text, sums.1);
     let actual = format!("{:x}", hash.finalize());
-    if expected.as_str() != Some(actual.as_str()) {
+    if expected.as_deref() != Some(actual.as_str()) {
         return Err(lang.say(
             "ไฟล์ที่ดาวน์โหลดตรวจ checksum ไม่ผ่าน",
             "Downloaded file failed checksum verification",
@@ -158,6 +187,43 @@ fn extract_tools(zip: &Path, paths: &Paths) -> io::Result<()> {
         std::fs::rename(&tmp, &target)?;
     }
     Ok(())
+}
+
+/// Deno for yt-dlp's YouTube JS challenges (ADR-018): `deno.exe` from the release zip into the bin
+/// folder, next to yt-dlp, which finds it there without `--js-runtimes`.
+pub async fn install_deno(
+    http: &reqwest::Client,
+    paths: &Paths,
+    lang: Lang,
+    events: &dyn Events,
+) -> Result<(), String> {
+    std::fs::create_dir_all(paths.bin()).map_err(|e| e.to_string())?;
+    let zip = paths.bin().join("deno.zip");
+    let result = async {
+        fetch_to(http, DENO_URL, &zip, "deno", lang, DENO_SUMS, events).await?;
+        events.install_progress("deno", 100.0, true);
+        let (zip, target) = (zip.clone(), paths.local("deno"));
+        tokio::task::spawn_blocking(move || -> io::Result<()> {
+            let mut archive =
+                zip::ZipArchive::new(std::fs::File::open(&zip)?).map_err(io::Error::other)?;
+            let tmp = with_suffix(&target, ".part");
+            io::copy(
+                &mut archive.by_name("deno.exe").map_err(io::Error::other)?,
+                &mut std::fs::File::create(&tmp)?,
+            )?;
+            std::fs::rename(&tmp, &target)
+        })
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())
+    }
+    .await;
+    let _ = std::fs::remove_file(&zip);
+    result
+}
+
+pub fn find_deno(paths: &Paths) -> Option<PathBuf> {
+    Some(paths.local("deno")).filter(|p| p.exists())
 }
 
 /// Node's `stat.mtimeMs`: `sec * 1000 + nsec / 1e6` in f64 (total nanoseconds would lose precision).
@@ -277,6 +343,27 @@ fn is_rate_limited(error: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sums_in_both_formats() {
+        let hash = "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf";
+        let ps = format!(
+            "\r\nAlgorithm : SHA256\r\nHash      : {}\r\nPath      : C:\\a\\deno\\{DENO_NAME}\r\n",
+            hash.to_uppercase()
+        );
+        assert_eq!(expected_sha256(&ps, DENO_NAME).as_deref(), Some(hash));
+        assert_eq!(
+            expected_sha256(&ps, "other.zip"),
+            None,
+            "path must name the file"
+        );
+        let plain = format!("{hash}  yt-dlp.exe\n");
+        assert_eq!(expected_sha256(&plain, "yt-dlp.exe").as_deref(), Some(hash));
+        assert_eq!(
+            expected_sha256("Hash : xyz\nPath : deno.zip", "deno.zip"),
+            None
+        );
+    }
 
     #[test]
     fn rate_limit_matches_like_the_js_regex() {

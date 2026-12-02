@@ -194,3 +194,38 @@ async fn live_preview() {
         .is_none()
     );
 }
+
+/// ADR-018: Deno lands next to yt-dlp and yt-dlp uses that copy (the PATH one on this PC is older).
+#[tokio::test]
+#[ignore = "network: downloads Deno"]
+async fn live_install_deno() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = Paths::new(dir.path().join("StarPort"));
+    starport_core::tools::install_deno(&reqwest::Client::new(), &paths, Lang::En, &NoEvents)
+        .await
+        .unwrap();
+    let deno = starport_core::tools::find_deno(&paths).expect("deno.exe in bin");
+    let version = std::process::Command::new(&deno)
+        .arg("--version")
+        .output()
+        .unwrap();
+    let version = String::from_utf8_lossy(&version.stdout);
+    let ours = version.split_whitespace().nth(1).unwrap().to_string();
+    std::fs::copy(
+        std::env::var("STARPORT_YTDLP").expect("STARPORT_YTDLP"),
+        paths.local("yt-dlp"),
+    )
+    .unwrap();
+    let out = std::process::Command::new(paths.local("yt-dlp"))
+        .args(["-v", "-s", "--no-cache-dir", URL])
+        .output()
+        .unwrap();
+    let log = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{log}");
+    let runtimes = log
+        .lines()
+        .find(|l| l.contains("JS runtimes"))
+        .unwrap_or_default();
+    assert!(runtimes.contains(&format!("deno-{ours}")), "{runtimes}");
+    assert!(log.contains("[jsc:deno]"), "challenge solved by deno");
+}

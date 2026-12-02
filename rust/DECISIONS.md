@@ -127,3 +127,16 @@ Decision: Build `rust/starport-core`, a plain Rust library that Wave 3's Tauri s
 that run the real yt-dlp and FFmpeg (ignored by default, run with `cargo test -- --ignored`).
 Windows only (ADR-006): the macOS FFmpeg install path is not ported.
 Consequences: Wave 1 has no fallback rate; it is proven by tests, then used for the first time in Wave 3.
+
+## ADR-018: Deno, downloaded on first use, runs yt-dlp's YouTube JS challenges
+Status: accepted (2026-12-03)
+Context: Electron passed itself to yt-dlp as Node; a Tauri app has no Node. yt-dlp's EJS wiki
+recommends Deno (sandboxed: no file or network access), enables it by default and finds it next to
+`yt-dlp.exe`. Options and measurements in [research/js-runtime.md](research/js-runtime.md).
+Decision: `tools::install_deno` downloads Deno's Windows x64 release zip (about 43 MB) and checks it
+against the `.sha256sum` file published with it (PowerShell `Get-FileHash` format, parsed by
+`expected_sha256`). It then extracts `deno.exe` into `%APPDATA%\StarPort\bin`. The shell passes
+`Config::js_runtime = None`.
+Consequences: the first YouTube download needs a one-time 43 MB download. Wave 3's shell must
+install Deno in the setup flow next to yt-dlp and FFmpeg. Updating Deno is not handled yet:
+reinstall it if yt-dlp reports it as too old. QuickJS-NG stays the untested fallback.

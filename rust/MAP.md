@@ -68,7 +68,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 - Tauri updater signing key: where the user keeps the private key and password (needed before Wave 3 `updater`).
 - Whether to ship the untested `latest.yml` bridge so Electron 1.1.x installs move to 2.0.0 by themselves.
-- JavaScript runtime for yt-dlp's YouTube challenges: Electron passed itself as Node (`--js-runtimes node:<electron.exe>`); a Tauri app has no Node. `starport-core` takes it as `Config::js_runtime`. Needed before Wave 3. Seen in Wave 2: yt-dlp also picks up Deno by itself when it is on PATH (this PC has it from winget), but users cannot be expected to have it. Researched in [research/js-runtime.md](research/js-runtime.md): recommend downloading Deno on first use into `bin\` with its `.sha256sum` (awaiting the user's decision).
+- ~~JavaScript runtime for yt-dlp~~: decided, ADR-018 (Deno downloaded on first use, `tools::install_deno`, live test passes).
 
 ## Out of scope
 
