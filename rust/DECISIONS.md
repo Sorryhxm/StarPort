@@ -155,3 +155,14 @@ manager. Only the public key (`starport.key.pub`) goes into `tauri.conf.json`. T
 are pinned by commit SHA, because the job can read the signing secrets.
 Consequences: Wave 4 `release-2.0.0` writes the workflow. Wave 3 `updater` needs the public key.
 Workflows on pull requests from forks get no secrets, so only tags pushed by the owner are signed.
+
+## ADR-020: No latest.yml bridge from 1.1.x to 2.0.0
+Status: accepted (2026-12-03)
+Context: Electron 1.1.x checks `latest.yml`, while Tauri 2.0 publishes `latest.json`. A hand-made
+`latest.yml` pointing at the Tauri installer could move 1.1.x users automatically. That route is
+untested, installs 2.0 side by side with 1.1, and may lose the shared shortcut when 1.1 is uninstalled.
+Release v1.1.0 has one setup download and one portable download, so almost nobody would use it.
+Decision: Ship no bridge. The 2.0.0 release notes tell 1.1.x users to uninstall 1.1 and install
+2.0. Settings and history stay in `%APPDATA%\StarPort` (ADR-004).
+Consequences: 1.1.x installs never see 2.0 on their own. Wave 4 `release-2.0.0` drops the bridge
+and adds the move-over note.

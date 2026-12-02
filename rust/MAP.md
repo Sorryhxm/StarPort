@@ -57,7 +57,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 | Unit | Covers | State |
 | --- | --- | --- |
 | `tests` | the 8 `test-*.js` as Rust tests (ADR-011) | open |
-| `release-2.0.0` | NSIS build, `.sig`, `latest.json`, optional `latest.yml` bridge for 1.1.x, `gh release` | open |
+| `release-2.0.0` | NSIS build, `.sig`, `latest.json`, move-over note for 1.1.x (no bridge, ADR-020), `gh release` | open |
 
 ## Kept outside Rust
 
@@ -67,7 +67,7 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 ## Open questions
 
 - ~~Tauri updater signing key~~: decided, ADR-019 (GitHub Actions signs; secrets `TAURI_SIGNING_PRIVATE_KEY` + `_PASSWORD`). Key generated (minisign key ID 6A26F560F56EDA0C, public key in `%USERPROFILE%\.tauri\starport.key.pub`), both secrets set 2026-12-03.
-- Whether to ship the untested `latest.yml` bridge so Electron 1.1.x installs move to 2.0.0 by themselves.
+- ~~`latest.yml` bridge~~: decided, ADR-020 (no bridge; release notes tell 1.1.x users to reinstall).
 - ~~JavaScript runtime for yt-dlp~~: decided, ADR-018 (Deno downloaded on first use, `tools::install_deno`, live test passes).
 
 ## Out of scope
