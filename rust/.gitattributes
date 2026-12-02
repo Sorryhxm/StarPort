@@ -1,0 +1,2 @@
+# Recorded cases are hashed by rust-anything: keep them byte-identical on checkout.
+* text=auto eol=lf
