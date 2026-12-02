@@ -103,3 +103,15 @@ original Electron pipeline fails the same `mweb` + `bv*+ba` case with yt-dlp 202
 Decision: Continue the port. Wave 2 keeps a live download check (ADR-012) against whatever client
 needs a token at that time.
 Consequences: The PO Token unit keeps the store-and-poll pattern; no remote page gets IPC access.
+
+## ADR-016: Wave 0 shrinks to the two pure units
+Status: accepted (2026-12-03)
+Context: `download-path.js` reads the filesystem and adds to a `Set` its caller owns; a JSON bridge
+cannot change that `Set`, and its recorded cases depend on temporary folders. `ytdlp-updater.js`
+takes callback functions (`capture`, `downloadLatest`) that the bridge cannot carry. `docs/language.js`
+runs in the page (`navigator`, `Intl`).
+Decision: Port `download-path` inside Wave 1 `download` and `ytdlp-updater` inside Wave 1 `tools`,
+where Rust owns the state and runs the processes itself. `language` stays with the UI (ADR-001).
+Wave 0 is `checksum` and `clip`.
+Consequences: The bridge carries only plain values; units with callbacks or caller-owned state wait
+for the Rust code that owns them.

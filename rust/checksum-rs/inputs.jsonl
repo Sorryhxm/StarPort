@@ -1,0 +1,9 @@
+{"fn": "sha256For", "args": ["1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6  yt-dlp\n66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a  yt-dlp.exe\n", "yt-dlp.exe"]}
+{"fn": "sha256For", "args": ["C8ED4C4E6978A03C485EDBFE4E0A5DC2380F8A30BBA515053 1B31B09449 2D924  ffmpeg.zip\n", "ffmpeg.zip"]}
+{"fn": "sha256For", "args": ["c8ed4c4e6978a03c485edbfe4e0a5dc2380f8a30bba51505331b31b094492d924  ffmpeg.zip\n", "ffmpeg.zip"]}
+{"fn": "sha256For", "args": ["283f616efa54ce4b744ac1ab2249cf7f6ce5c54e3300e29588a98fc952d48b1f *ffmpeg-master-latest-win64-gpl.zip\r\n", "ffmpeg-master-latest-win64-gpl.zip"]}
+{"fn": "sha256For", "args": ["283f616efa54ce4b744ac1ab2249cf7f6ce5c54e3300e29588a98fc952d48b1f  name with spaces.zip   \n", "name with spaces.zip"]}
+{"fn": "sha256For", "args": ["283F616EFA54CE4B744AC1AB2249CF7F6CE5C54E3300E29588A98FC952D48B1F  a\n283f616efa54ce4b744ac1ab2249cf7f6ce5c54e3300e29588a98fc952d48b1f  a\n", "a"]}
+{"fn": "sha256For", "args": [null, "a"]}
+{"fn": "sha256For", "args": [12345, "12345"]}
+{"fn": "sha256For", "args": ["283f616efa54ce4b744ac1ab2249cf7f6ce5c54e3300e29588a98fc952d48b1f  ภาษาไทย.zip\n", "ภาษาไทย.zip"]}

@@ -23,11 +23,11 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | Source | Notes | State |
 | --- | --- | --- | --- |
-| `checksum` | `checksum.js` | sha256sum line parser | open |
-| `clip` | `clip.js` | clock parsing, `--download-sections` range | open |
-| `download-path` | `download-path.js` | versioned file names; insertion order | open |
-| `ytdlp-updater` | `ytdlp-updater.js` | `-U` with rate-limit fallback; async | open |
-| `language` | `docs/language.js` | only `fallback()` (device language/timezone); the IP lookup is website-only | open |
+| `checksum` | `checksum.js` | sha256sum line parser | done 2026-12-03: gate pass, diff 98/98 exact, bench 5.2x slower across napi (747 ns per call) |
+| `clip` | `clip.js` | clock parsing, `--download-sections` range | done 2026-12-03: gate pass, diff 49/49 exact, bench 3.1x slower across napi (817 ns per call) |
+| `download-path` | `download-path.js` | moved to Wave 1 `download` (ADR-016) | moved |
+| `ytdlp-updater` | `ytdlp-updater.js` | moved to Wave 1 `tools` (ADR-016) | moved |
+| `language` | `docs/language.js` | stays JS with the UI (ADR-016) | keep |
 
 ### Wave 1: main-process logic (from `main.js`, bridged into Electron)
 
