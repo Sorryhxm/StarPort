@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-encoders"
+description = "Enables the encoders command without any pre-configured scope."
+commands.allow = ["encoders"]
+
+[[permission]]
+identifier = "deny-encoders"
+description = "Denies the encoders command without any pre-configured scope."
+commands.deny = ["encoders"]

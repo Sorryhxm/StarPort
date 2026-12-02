@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "StarPort",
+  "version": "2.0.0",
+  "identifier": "com.sorryhxm.starport",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "resources": { "../../vendor/yt-dlp-plugins/": "yt-dlp-plugins/" },
+    "createUpdaterArtifacts": true,
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZBMjZGNTYwRjU2RURBMEMKUldRTTJtNzFZUFVtYXFOV1k1L0ptbGthRk5VZ0FWZ1BNSjV1TC9HR0NoSEpDVjErOHkyTEZnY0EK",
+      "endpoints": ["https://github.com/Sorryhxm/StarPort/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

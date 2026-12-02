@@ -115,27 +115,30 @@ impl Page for TauriPage {
     }
 
     fn cookies(&self) -> BoxFuture<'_, Result<Vec<Cookie>, String>> {
-        Box::pin(async move {
-            // Blocks on WebView2; must not run on the main thread (Tauri docs, wry#583).
-            let win = self.0.clone();
-            let jar = tokio::task::spawn_blocking(move || win.cookies())
-                .await
-                .map_err(|e| e.to_string())?
-                .map_err(|e| e.to_string())?;
-            Ok(jar
-                .iter()
-                .map(|c| Cookie {
-                    domain: c.domain().unwrap_or_default().to_string(),
-                    // shortcut: the cookie crate drops the leading dot that marks domain cookies, so
-                    // all are written as domain cookies; upgrade if a host-only cookie ever matters.
-                    host_only: false,
-                    path: c.path().unwrap_or("/").to_string(),
-                    secure: c.secure().unwrap_or(false),
-                    expires: c.expires_datetime().map_or(0, |t| t.unix_timestamp()),
-                    name: c.name().to_string(),
-                    value: c.value().to_string(),
-                })
-                .collect())
-        })
+        Box::pin(cookies(&self.0))
     }
+}
+
+/// All cookies of `win`'s profile, HTTP-only ones included.
+pub async fn cookies(win: &WebviewWindow) -> Result<Vec<Cookie>, String> {
+    // Blocks on WebView2; must not run on the main thread (Tauri docs, wry#583).
+    let win = win.clone();
+    let jar = tokio::task::spawn_blocking(move || win.cookies())
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    Ok(jar
+        .iter()
+        .map(|c| Cookie {
+            domain: c.domain().unwrap_or_default().to_string(),
+            // shortcut: the cookie crate drops the leading dot that marks domain cookies, so
+            // all are written as domain cookies; upgrade if a host-only cookie ever matters.
+            host_only: false,
+            path: c.path().unwrap_or("/").to_string(),
+            secure: c.secure().unwrap_or(false),
+            expires: c.expires_datetime().map_or(0, |t| t.unix_timestamp()),
+            name: c.name().to_string(),
+            value: c.value().to_string(),
+        })
+        .collect())
 }

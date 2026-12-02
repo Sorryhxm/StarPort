@@ -47,10 +47,10 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | Covers | State |
 | --- | --- | --- |
-| `shell` | Tauri app, `api.js` shim with the same 21 `window.api` members, CSP in `tauri.conf.json`, folder picker, open/reveal, theme, notifications, quit with hidden webviews, child-process priority | open |
-| `youtube-signin` | sign-in window in its own profile, navigation watch, cookie export (httpOnly), sign-out clearing | open |
-| `migration` | first-run import of Electron localStorage (history, settings) via `rusty-leveldb`; data folder pinned to `%APPDATA%\StarPort` (ADR-014) | open |
-| `updater` | `tauri-plugin-updater`, `latest.json` on GitHub Releases, signing key, portable detection by `bundle_type()` | open |
+| `shell` | Tauri app, `api.js` shim with the same 21 `window.api` members, CSP in `tauri.conf.json`, folder picker, open/reveal, theme, notifications, quit with hidden webviews, child-process priority | built 2026-12-03 in `rust/starport-app`, not yet run |
+| `youtube-signin` | sign-in window in its own profile, navigation watch, cookie export (httpOnly), sign-out clearing | built 2026-12-03 in `rust/starport-app`, not yet run |
+| `migration` | first-run import of Electron localStorage (history, settings) via `rusty-leveldb`; data folder pinned to `%APPDATA%\StarPort` (ADR-014) | built 2026-12-03 in `rust/starport-app`, not yet run |
+| `updater` | `tauri-plugin-updater`, `latest.json` on GitHub Releases, signing key, portable detection by `bundle_type()` | built 2026-12-03 in `rust/starport-app`, not yet run |
 
 ### Wave 4: lift and release
 
