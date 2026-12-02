@@ -53,3 +53,42 @@ until the Rust app passes every check and the user approves the switch.
 ## ADR-008: Checkpoint after each wave
 Status: accepted (2026-12-03)
 Decision: Stop for the user's go-ahead after each wave of units in `MAP.md`.
+
+## ADR-009: StarPort is a desktop app
+Status: accepted (2026-12-03)
+Context: `analyze --whole-app` reported shape "server" because of the PO Token HTTP server on
+127.0.0.1 and HTTP servers in test scripts.
+Decision: Treat StarPort as a desktop app. The PO Token server is one unit inside the app.
+Consequences: The axum front door (`app front-door`) is not used.
+
+## ADR-010: Port logic inside Electron first, swap to Tauri last
+Status: accepted (2026-12-03)
+Context: rust-anything bridges JS units through napi-rs, so ported units can run inside the
+existing Electron app.
+Decision: Port units to Rust and call them from Electron through napi-rs, keeping the app shippable
+with a kill switch per unit. The Tauri shell replaces Electron in the last wave.
+Consequences: Every unit is proven in the real app before the shell changes.
+
+## ADR-011: test-*.js are tests, not units
+Status: accepted (2026-12-03)
+Decision: The 8 `test-*.js` files feed recorded cases and become Rust tests at the end; they are not
+ported as units. 10 units remain.
+
+## ADR-012: PO Token is checked by a real download
+Status: accepted (2026-12-03)
+Context: PO Tokens differ on every run, so they cannot be recorded and compared.
+Decision: The `youtube-pot` unit passes when a real YouTube download succeeds with the token, as
+`test-youtube-pot.js` does.
+
+## ADR-013: Prototype the PO Token in Tauri before porting
+Status: accepted (2026-12-03)
+Context: research/electron.md: WebView2 does not await promises in `eval_with_callback`, and hidden
+webviews are throttled on Windows with no Tauri switch to turn it off; BotGuard uses timers.
+Decision: Wave S builds a throwaway Tauri app that mints a PO Token in a hidden webview and downloads
+one YouTube video. Nothing else is ported until it passes. If it fails, the user decides in a new ADR.
+
+## ADR-014: Identifier com.sorryhxm.starport, data stays in %APPDATA%\StarPort
+Status: accepted (2026-12-03)
+Context: Tauri warns on an identifier ending in `.app`; it stores data under the identifier.
+Decision: Use `com.sorryhxm.starport`. The Rust side resolves its data folder to `%APPDATA%\StarPort`
+itself, so tools, cookie files and history stay where Electron left them (ADR-004).
