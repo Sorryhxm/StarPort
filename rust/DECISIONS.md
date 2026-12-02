@@ -115,3 +115,15 @@ where Rust owns the state and runs the processes itself. `language` stays with t
 Wave 0 is `checksum` and `clip`.
 Consequences: The bridge carries only plain values; units with callbacks or caller-owned state wait
 for the Rust code that owns them.
+
+## ADR-017: Wave 1 is a Rust library, not bridged into Electron
+Status: accepted (2026-12-03)
+Context: The user chose not to wire Wave 0 into Electron. Wave 1 code (`tools`, `media`, `download`) lives
+in `main.js` IPC handlers that spawn processes, write files and stream progress: napi `record`/`diff`
+cannot capture it.
+Decision: Build `rust/starport-core`, a plain Rust library that Wave 3's Tauri shell calls. It reuses
+`checksum-rs` and `clip-rs` as libraries. Each module is checked by Rust unit tests for its pure parts
+(argument lists, parsers, names) written against `main.js`, and by live tests on a temporary profile
+that run the real yt-dlp and FFmpeg (ignored by default, run with `cargo test -- --ignored`).
+Windows only (ADR-006): the macOS FFmpeg install path is not ported.
+Consequences: Wave 1 has no fallback rate; it is proven by tests, then used for the first time in Wave 3.
