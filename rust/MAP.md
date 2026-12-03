@@ -47,10 +47,10 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | Covers | State |
 | --- | --- | --- |
-| `shell` | Tauri app, `api.js` shim with the same 21 `window.api` members, CSP in `tauri.conf.json`, folder picker, open/reveal, theme, notifications, quit with hidden webviews, child-process priority | built 2026-12-03 in `rust/starport-app`, not yet run |
-| `youtube-signin` | sign-in window in its own profile, navigation watch, cookie export (httpOnly), sign-out clearing | built 2026-12-03 in `rust/starport-app`, not yet run |
-| `migration` | first-run import of Electron localStorage (history, settings) via `rusty-leveldb`; data folder pinned to `%APPDATA%\StarPort` (ADR-014) | built 2026-12-03 in `rust/starport-app`, not yet run |
-| `updater` | `tauri-plugin-updater`, `latest.json` on GitHub Releases, signing key, portable detection by `bundle_type()` | built 2026-12-03 in `rust/starport-app`, not yet run |
+| `shell` | Tauri app, `api.js` shim with the same 21 `window.api` members, CSP in `tauri.conf.json`, folder picker, open/reveal, theme, notifications, quit with hidden webviews, child-process priority | done 2026-12-03: run on a temp profile through DevTools: status, GPU detect (NVENC), Deno auto-install, YouTube preview with thumbnail, H.264 video + MP3 downloads, warp screen, history saved, theme toggle, clean close (exit 0). Not run by a person yet: folder picker, open/reveal, notifications. |
+| `youtube-signin` | sign-in window in its own profile, navigation watch, cookie export (httpOnly), sign-out clearing | built; needs a person: Google sign-in cannot be automated. URL rules unit-tested. |
+| `migration` | first-run import of Electron localStorage (history, settings) via `rusty-leveldb`; data folder pinned to `%APPDATA%\StarPort` (ADR-014) | built; unit-tested on a Chromium-layout leveldb fixture (Latin-1 + UTF-16, original folder untouched). Real Electron data only on the user's machine at install time. |
+| `updater` | `tauri-plugin-updater`, `latest.json` on GitHub Releases, signing key, portable detection by `bundle_type()` | built; off in dev builds, so it first runs with the signed 2.0.x release (Wave 4). |
 
 ### Wave 4: lift and release
 

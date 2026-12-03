@@ -39,7 +39,8 @@ fn main() {
     let ui = Path::new("ui");
     let _ = fs::remove_dir_all(ui);
     fs::create_dir_all(ui.join("docs")).unwrap();
-    for file in ["renderer.js", "docs/language.js"] {
+    fs::create_dir_all(ui.join("build")).unwrap();
+    for file in ["renderer.js", "docs/language.js", "build/icon.svg"] {
         copy(&root.join(file), &ui.join(file));
     }
     copy(&root.join("fonts"), &ui.join("fonts"));

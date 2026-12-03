@@ -5,11 +5,11 @@
 `starport-core::youtube` + Tauri adapter `rust/starport-webview`, live PASS. Decisions ADR-001 to ADR-014 accepted, research for
 `electron` and `electron-updater` written, no unit ported, fallback rate 100% (everything still JS).
 
-**Next:** JS runtime decided (ADR-018, `tools::install_deno`). Updater key ready (ADR-019) and no bridge (ADR-020): all open questions in [MAP.md](MAP.md) answered;
-then Wave 3 (shell, youtube-signin, migration, updater) after the user's go-ahead. The shell must
-prevent `ExitRequested { code: None }` exits caused by hidden YouTube pages closing (see
-`starport-webview/src/bin/live_pot.rs`). Live checks: `cd rust/starport-core; $env:STARPORT_YTDLP=...;
-cargo test -- --ignored` and `cd rust/starport-webview; cargo run --bin live_pot`.
+**Next:** Wave 3 built in `rust/starport-app` (see MAP.md for what ran). Person checks left: YouTube
+sign-in, folder picker, open/reveal, notifications. Then Wave 4 (tests, GitHub Actions release per
+ADR-019, 2.0.0 notes per ADR-020). Run the app on a throwaway profile: `$env:STARPORT_DATA=<temp>;
+cargo run` in `rust/starport-app`; add `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`
+to drive it over DevTools.
 
 **Broken or in progress:** nothing.
 
