@@ -25,6 +25,9 @@ jobs:
         run: |
           $version = (Get-Content rust/starport-app/tauri.conf.json | ConvertFrom-Json).version
           if ("v$version" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} but tauri.conf.json says $version" }
+      # The Tauri CLI checks frontendDist before cargo runs build.rs, which fills ui/.
+      - run: New-Item -ItemType Directory -Force rust/starport-app/ui
+        shell: pwsh
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
