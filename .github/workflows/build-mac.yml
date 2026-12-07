@@ -8,7 +8,7 @@ on:
         default: macos-latest
   push:
     tags:
-      - "v*"
+      - "v1.*" # 2.x is built by release.yml (Tauri)
 
 permissions:
   contents: read

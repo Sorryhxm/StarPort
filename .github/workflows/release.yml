@@ -1,0 +1,46 @@
+# StarPort 2.x release (ADR-019): push a tag like v2.0.0 and this builds the Windows installer,
+# signs it for the in-app updater and uploads it with latest.json to a DRAFT release. Publish the
+# draft by hand after checking it; the updater only sees published releases.
+name: release
+
+on:
+  push:
+    tags: ['v2.*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      # Third-party actions are pinned by commit: this job can read the signing key.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust/starport-app
+      - name: Check the tag matches the app version
+        shell: pwsh
+        run: |
+          $version = (Get-Content rust/starport-app/tauri.conf.json | ConvertFrom-Json).version
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "tag ${{ github.ref_name }} but tauri.conf.json says $version" }
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: rust/starport-app
+          tauriScript: npx --yes @tauri-apps/cli@2
+          tagName: ${{ github.ref_name }}
+          releaseName: StarPort ${{ github.ref_name }}
+          releaseBody: |
+            StarPort 2 runs on Tauri and Rust instead of Electron: a much smaller app, same screens and features.
+
+            **Coming from 1.x?** 1.x does not update to 2.0 by itself. Uninstall StarPort 1.x in Windows Settings → Apps, then run the `x64-setup.exe` installer below. Your history, settings, downloaded tools and YouTube sign-in stay: both versions use `%APPDATA%\StarPort`.
+
+            On first use with YouTube the app downloads Deno (about 43 MB, checksum-checked), which yt-dlp needs for YouTube.
+          releaseDraft: true
+          uploadUpdaterJson: true
+          updaterJsonPreferNsis: true

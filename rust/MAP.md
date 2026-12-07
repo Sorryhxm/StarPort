@@ -56,8 +56,8 @@ to `claimed by <session> <date>`, then `done` with gate and replay results.
 
 | Unit | Covers | State |
 | --- | --- | --- |
-| `tests` | the 8 `test-*.js` as Rust tests (ADR-011) | open |
-| `release-2.0.0` | NSIS build, `.sig`, `latest.json`, move-over note for 1.1.x (no bridge, ADR-020), `gh release` | open |
+| `tests` | the 8 `test-*.js` as Rust tests (ADR-011) | done 2026-12-08: checksum, clip, download-path as unit tests; download-quality as `tests/live_quality.rs` (H.264/H.265/original/MP3 + numbering, passes); youtube-pot as `live_pot` (PASS); startup by the DevTools run (Wave 3); ytdlp-updater: rate-limit match unit-tested, fallback download not (needs a GitHub 403); language stays JS with the UI. |
+| `release-2.0.0` | NSIS build, `.sig`, `latest.json`, move-over note for 1.1.x (no bridge, ADR-020), `gh release` | ready 2026-12-08: `.github/workflows/release.yml` (tag `v2.*`, pinned actions, signed, draft release with `latest.json` and move-over note); Electron workflows limited to `v1.*`; local unsigned NSIS build 4.63 MiB. Not yet run on GitHub. |
 
 ## Kept outside Rust
 
