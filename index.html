@@ -187,6 +187,18 @@
       text-overflow: ellipsis; white-space: nowrap; user-select: text;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%);
     }
+    .recent-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+    .recent-label { flex: none; color: var(--muted); font-size: var(--text-meta); }
+    .recent-list { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .recent-chip {
+      flex: none; max-width: 180px; min-height: 32px; padding: 3px 12px; overflow: hidden;
+      border: 1px solid var(--field-line); border-radius: 999px; background: var(--field); color: var(--ink);
+      font-size: var(--text-label); text-overflow: ellipsis; white-space: nowrap;
+      transition-property: background-color, border-color, transform; transition-duration: .14s;
+    }
+    .recent-chip:hover { border-color: var(--gold); background: var(--field-hover); }
+    .recent-chip:active { transform: translateY(1px); }
+    .recent-chip[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); }
     .encoder-row { position: relative; }
     .encoder-native { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .encoder-trigger {
@@ -490,6 +502,10 @@
           <div class="folder" id="folder"></div>
           <button class="compact-button" id="pickBtn" type="button" data-i18n="choose">เปลี่ยน</button>
           <button class="compact-button" id="openBtn" type="button" data-i18n="open">เปิด</button>
+        </div>
+        <div class="recent-row hidden" id="recentRow">
+          <span class="recent-label" id="recentLabel" data-i18n="recentFolders">ล่าสุด</span>
+          <div class="recent-list" id="recentList" role="group" aria-labelledby="recentLabel"></div>
         </div>
       </div>
       <div class="encoder-row" id="encoderRow">

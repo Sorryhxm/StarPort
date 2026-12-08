@@ -41,7 +41,7 @@ const words = {
     downloading: 'กำลังทำงาน…', starting: 'กำลังเริ่ม…', preparing: 'กำลังเตรียมดาวน์โหลด',
     finished: 'เสร็จแล้ว', savedOne: 'บันทึกไฟล์แล้ว', savedMany: 'บันทึกแล้ว {n} ไฟล์', andMore: ' และอีก {n} ไฟล์',
     cancelled: 'ยกเลิกแล้ว', failed: 'ดาวน์โหลดไม่สำเร็จ', failedHint: 'ตรวจลิงก์ หรือลองอัปเดต yt-dlp แล้วลองใหม่',
-    remaining: 'เหลือ ', item: 'ไฟล์ ', switchLanguage: 'เปลี่ยนภาษา', folderMissing: 'ไม่พบโฟลเดอร์นี้',
+    remaining: 'เหลือ ', item: 'ไฟล์ ', switchLanguage: 'เปลี่ยนภาษา', folderMissing: 'ไม่พบโฟลเดอร์นี้', recentFolders: 'ล่าสุด',
     languageNotice: 'ภาษาเริ่มต้นตามภาษาและเขตเวลาของเครื่อง',
     toggleTheme: 'สลับธีมสว่าง/มืด', details: 'รายละเอียดการทำงาน', showInFolder: 'แสดงในโฟลเดอร์',
     trustLocal: 'ทำงานในเครื่องคุณ ไม่ต้องสมัครบัญชี', trustTools: 'ใช้ yt-dlp และ FFmpeg โอเพนซอร์ส',
@@ -77,7 +77,7 @@ const words = {
     h264Tag: 'Edit-ready', h264Desc: 'Opens in Premiere, Resolve, CapCut and every player',
     hevcTag: 'High quality', hevcDesc: 'Preserves picture detail for modern apps',
     originalTitle: 'Original', originalTag: 'Fastest', originalDesc: 'No conversion, original quality (AV1/VP9)',
-    saveTo: 'Save to', choose: 'Change', open: 'Open folder',
+    saveTo: 'Save to', choose: 'Change', open: 'Open folder', recentFolders: 'Recent',
     encoderLabel: 'Video encoder', auto: 'Automatic', recommended: 'Recommended',
     encoderAutoDesc: 'Picks the fastest GPU in this PC', autoUsing: 'Using ',
     encoderNvidiaDesc: 'NVIDIA GeForce / RTX graphics', encoderIntelDesc: 'Intel integrated graphics or Arc',
@@ -126,6 +126,11 @@ let lang = savedLanguage === 'th' || savedLanguage === 'en' ? savedLanguage : wi
 let theme = store.get('theme') ||
   (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 let folder = store.get('folder');
+// ที่บันทึกที่เคยกดดาวน์โหลด ล่าสุดอยู่หน้าสุด กดเลือกได้ทันทีโดยไม่ต้องเปิดหน้าต่างเลือกโฟลเดอร์
+const RECENT_MAX = 5;
+let recentFolders = (() => {
+  try { return JSON.parse(store.get('recentFolders')).filter((f) => typeof f === 'string').slice(0, RECENT_MAX); } catch { return []; }
+})();
 let toolStatus = {};
 let detected = null;
 let lastFiles = [];
@@ -350,6 +355,28 @@ function setFolder(value) {
   folder = value;
   $('folder').textContent = value;
   $('folder').title = value;
+  renderRecentFolders();
+}
+
+function renderRecentFolders() {
+  $('recentRow').classList.toggle('hidden', !recentFolders.length);
+  $('recentList').replaceChildren(...recentFolders.map((path) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'recent-chip';
+    chip.textContent = path.split(/[\\/]/).filter(Boolean).pop() || path;
+    chip.title = path;
+    chip.setAttribute('aria-pressed', String(path === folder));
+    chip.onclick = () => { setFolder(path); store.set('folder', path); };
+    return chip;
+  }));
+}
+
+function rememberFolder(path) {
+  if (!path || recentFolders[0] === path) return;
+  recentFolders = [path, ...recentFolders.filter((f) => f !== path)].slice(0, RECENT_MAX);
+  store.set('recentFolders', JSON.stringify(recentFolders));
+  renderRecentFolders();
 }
 
 async function refresh() {
@@ -577,6 +604,7 @@ let pumping = false;
 function jobFrom(url, withTrim) {
   const kind = picked('kind');
   const playlist = $('playlist').checked;
+  rememberFolder(folder);
   return {
     url, kind, playlist, folder,
     quality: kind === 'audio' ? picked('aq') : picked('vq'),
